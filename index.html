@@ -27,7 +27,7 @@ html,body{height:100%}
 body{margin:0;background:#f6dcd6;color:var(--ink);font:17px/1.5 var(--ff);overflow:hidden;-webkit-font-smoothing:antialiased}
 #gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #gl:active{cursor:grabbing}
-.top{position:fixed;top:0;inset-inline:0;padding:clamp(20px,4vh,40px) 20px 0;pointer-events:none;display:grid;justify-items:center;gap:10px;text-align:center}
+.top{position:fixed;top:0;inset-inline:0;padding:clamp(44px,8vh,80px) 20px 0;pointer-events:none;display:grid;justify-items:center;gap:10px;text-align:center}
 .mark{display:flex;align-items:center;gap:10px;font:italic 400 clamp(50px,5.4vw,68px)/1.05 'Instrument Serif',serif;letter-spacing:-.015em;padding:.04em .1em .1em;
  background:linear-gradient(180deg,rgba(255,255,255,.97) 0%,rgba(240,243,255,.82) 22%,rgba(214,220,244,.62) 48%,rgba(196,202,236,.66) 70%,rgba(168,176,224,.82) 92%,rgba(150,158,214,.9) 100%);
  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.35px rgba(255,255,255,.75);
@@ -35,7 +35,7 @@ body{margin:0;background:#f6dcd6;color:var(--ink);font:17px/1.5 var(--ff);overfl
  animation:mfloat 7s ease-in-out infinite;will-change:transform}
 @keyframes mfloat{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-6px) rotate(.4deg)}}
 @media (prefers-reduced-motion:reduce){.mark{animation:none}}
-.tag{display:flex;align-items:center;gap:6px;font-size:13px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px var(--line);color:var(--mut);pointer-events:auto}
+.tag:empty{display:none}.tag{display:flex;align-items:center;gap:6px;font-size:13px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px var(--line);color:var(--mut);pointer-events:auto}
 .tag b{font-weight:400;color:var(--ink);min-width:44px;text-align:center}
 .tag button{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:20px;line-height:1;cursor:pointer}.tag button:hover:not(:disabled){background:rgba(0,0,0,.06)}.tag button:disabled{opacity:.25}
 .tag:empty{display:none}
@@ -197,8 +197,7 @@ const liveNight=before?1:Math.min(8,raw);
 const persist=!preview;let lit=[];if(persist)try{lit=JSON.parse(localStorage.getItem('hn26-lit')||'[]')}catch(e){}
 const saveLit=()=>{if(!persist)return;try{localStorage.setItem('hn26-lit',JSON.stringify(lit))}catch(e){}};
 let night=after?8:liveNight;
-if(before){const d=Math.ceil((START-nowD)/DAY);$('pv').textContent=`תצוגה מקדימה · החג מתחיל ב־4 בדצמבר`}
-else if(after)$('pv').textContent='החג נגמר, האש נשארת';
+if(after)$('pv').textContent='החג נגמר, האש נשארת';
 else $('pv').textContent='';
 
 if(!window.THREE||!THREE.EffectComposer||!THREE.OrbitControls){$('err').hidden=false;throw new Error('three missing')}
