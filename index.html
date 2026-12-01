@@ -58,7 +58,8 @@ body{margin:0;background:#f6dcd6;color:var(--ink);font:17px/1.5 var(--ff);overfl
 .seg button[aria-pressed=true]{background:var(--warm);color:#fff}
 .dock{position:fixed;bottom:0;inset-inline:0;display:grid;justify-items:center;gap:14px;padding:0 16px max(20px,3.5vh);pointer-events:none}
 .dock>*{pointer-events:auto}
-#spin{width:46px;height:46px;color:var(--mut);transition:opacity .6s;pointer-events:none}
+#spin{width:50px;height:50px;color:#fff;transition:opacity .6s;pointer-events:none;filter:drop-shadow(0 -.5px 0 rgba(255,255,255,.9)) drop-shadow(0 1px 0 rgba(140,150,214,.6)) drop-shadow(0 4px 8px rgba(60,70,130,.2))}
+#spin .orb circle{fill:url(#orbg)}
 #spin.gone{opacity:0}
 #spin .orb{transform-origin:24px 24px;animation:orb 3.2s cubic-bezier(.45,0,.55,1) infinite}
 @keyframes orb{0%,15%{transform:rotate(0)}85%,100%{transform:rotate(360deg)}}
@@ -156,7 +157,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus{outline:none}button:
 </header>
 <a class="ccc big" id="ccc2" href="https://www.instagram.com/channel/AbZgoHq5zj6rqE6C/" target="_blank" rel="noopener"><span class="cj gl">JOIN THE C.C.C</span><span class="cs gl">The Curated Creative Club</span></a>
 <div class="dock" id="dk">
-  <svg id="spin" viewBox="0 0 48 48" aria-label="אפשר לגרור כדי לסובב" role="img"><ellipse cx="24" cy="24" rx="20" ry="8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 4"/><g class="orb"><circle cx="44" cy="24" r="3.2" fill="currentColor"/></g><path d="M24 11v26" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M20 15l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg id="spin" viewBox="0 0 48 48" aria-label="אפשר לגרור כדי לסובב" role="img"><defs><radialGradient id="orbg" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#eef0fa"/><stop offset="1" stop-color="#c6cbec"/></radialGradient></defs><ellipse cx="24" cy="24" rx="20" ry="8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 4"/><g class="orb"><circle cx="44" cy="24" r="3.4" fill="currentColor"/></g><path d="M24 11v26" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M20 15l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div class="bar"><button id="re" type="button" aria-label="לצפות מההתחלה" title="לצפות מההתחלה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button><button id="go" type="button">מדליקים</button></div>
   <nav class="nights" id="nights" aria-label="בחירת ערב"></nav>
 </div>
