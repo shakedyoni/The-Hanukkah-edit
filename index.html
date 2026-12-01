@@ -114,7 +114,16 @@ button{-webkit-tap-highlight-color:transparent}button:focus{outline:none}button:
 }
 @media(prefers-reduced-motion:reduce){.cw{transition:none}}
 </style>
-</head>
+<style id="glassdock">
+.bar,.nights{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(226,231,250,.3) 48%,rgba(192,200,238,.42));backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);
+ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -2px 1px rgba(140,150,214,.45),inset 0 0 0 1px rgba(255,255,255,.55),0 1px 0 rgba(255,255,255,.4),0 22px 34px rgba(60,70,130,.16)}
+#go{background:radial-gradient(120% 150% at 50% 120%,#fb7a14 0%,#fd9128 32%,rgba(254,178,80,.92) 60%,rgba(254,212,150,.64) 84%,rgba(255,238,214,.42) 100%);
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 10px 14px -8px rgba(255,255,255,.75),inset 0 -3px 4px rgba(190,120,50,.28),inset 0 0 0 1px rgba(255,255,255,.55),0 10px 28px rgba(250,125,30,.4);text-shadow:0 1px 2px rgba(150,90,30,.4)}
+#re{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(226,231,250,.5));color:#7076b4;box-shadow:inset 0 1.5px 0 #fff,inset 0 -2px 1px rgba(140,150,214,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
+.nights::before{background:radial-gradient(140% 170% at 50% 125%,#fb7a14,#fd9128 40%,rgba(254,182,88,.92) 72%,rgba(254,220,168,.72));box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 8px 10px -6px rgba(255,255,255,.7),inset 0 -2px 3px rgba(190,120,50,.25),0 6px 18px rgba(250,125,30,.36)}
+.nights button{color:#6c72ac}.nights button.in{text-shadow:0 1px 2px rgba(150,90,30,.4)}
+.nights button.soon::before{border-color:rgba(108,114,172,.35)}
+</style></head>
 <body>
 <canvas id="gl" aria-label="חנוכייה מזכוכית מרחפת. אפשר לגרור כדי לסובב"></canvas>
 <header class="top">
