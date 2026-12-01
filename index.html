@@ -50,7 +50,7 @@ body{margin:0;background:#f6dcd6;color:var(--ink);font:17px/1.5 var(--ff);overfl
 @keyframes nudge{0%,80%,100%{transform:none}88%{transform:scale(1.05)}94%{transform:scale(.98)}}
 @media(prefers-reduced-motion:reduce){.nccc{animation:none}}
 .nccc[hidden]{display:none}
-.ball{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--warm);box-shadow:0 0 0 6px rgba(255,170,110,.18),0 10px 30px rgba(255,110,70,.45);pointer-events:none;z-index:7}
+.ball{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff 0%,rgba(250,251,255,.95) 30%,rgba(226,231,250,.85) 65%,rgba(196,202,238,.9) 100%);box-shadow:inset 0 -3px 6px rgba(140,150,214,.35),inset 0 2px 2px #fff,0 0 0 6px rgba(255,255,255,.22),0 0 34px rgba(255,255,255,.8),0 10px 30px rgba(60,70,130,.18);pointer-events:none;z-index:7}
 .dock.gone{visibility:hidden}
 .seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px var(--line);pointer-events:auto;font-size:13px;color:var(--mut);align-items:center}
 .seg[hidden]{display:none}.seg span{padding:0 8px}
@@ -142,7 +142,8 @@ button{-webkit-tap-highlight-color:transparent}button:focus{outline:none}button:
 #go.done.anim::before,#go.done.anim::after{transition:clip-path 1.4s cubic-bezier(.55,0,.25,1)}
 #go.done.fill{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -3px 4px rgba(190,120,50,.28),inset 0 0 0 1px rgba(255,255,255,.55),0 10px 28px rgba(250,125,30,.4)}
 #go.done.fill::before{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 10px 14px -8px rgba(255,255,255,.75)}
-.ccc.big::before{content:'';position:absolute;inset:-12px -44px -16px;z-index:-1;border-radius:999px;border:1.5px solid rgba(255,255,255,.9);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(226,231,250,.06));box-shadow:0 0 22px rgba(255,255,255,.55),inset 0 0 20px rgba(255,255,255,.3),0 14px 30px rgba(60,70,130,.12);animation:halo 3.2s ease-in-out infinite}
+.ccc.big::before{content:'';position:absolute;inset:-46px -90px -40px;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.78),rgba(255,255,255,.38) 50%,rgba(255,255,255,0));filter:blur(6px);animation:halo 3.6s ease-in-out infinite}
+.ccc.big .gl{filter:drop-shadow(0 1.5px 0 rgba(255,255,255,.55)) drop-shadow(0 -1px .5px rgba(120,128,196,.6)) drop-shadow(0 3px 8px rgba(70,80,150,.38))}
 @keyframes halo{0%,100%{opacity:.75;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
 .ccc.big:hover::before{opacity:1;transform:scale(1.08)}
 </style></head>
@@ -513,7 +514,7 @@ async function finale(){busy=true;const d=$('dk'),nv=$('nights'),br=d.querySelec
  await wait(.75);const ball=document.createElement('div');ball.className='ball';ball.style.left=cx+'px';ball.style.top=cy+'px';document.body.appendChild(ball);
  ball.animate([{transform:'scale(.6)'},{transform:'scale(1.18)',offset:.35},{transform:'scale(1)',offset:.6},{transform:'scale(1)'}],{duration:700,easing:'ease-out',fill:'forwards'});
  await wait(.8);d.classList.add('gone');for(const el of [nv,br,sp])el.getAnimations().forEach(x=>x.cancel());
- const up=ball.animate([{transform:'translateY(0) scale(1)',opacity:1},{transform:`translateY(${-(cy-innerHeight*.42)}px) scale(.15)`,opacity:.9,offset:.8},{transform:`translateY(${-(cy-innerHeight*.42)}px) scale(0)`,opacity:0}],{duration:900,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
+ const up=ball.animate([{transform:'translateY(0) scale(1)',opacity:1},{transform:`translateY(${-(cy-innerHeight*.42)}px) scale(.55)`,opacity:1,filter:'blur(0px) brightness(1)',offset:.7},{transform:`translateY(${-(cy-innerHeight*.42)}px) scale(2.6)`,opacity:0,filter:'blur(10px) brightness(1.4)'}],{duration:1300,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
  up.onfinish=()=>ball.remove();await wait(.75);
  orbit.autoRotate=true;orbit.autoRotateSpeed=2.6;celebrate=4.2;tween(1.4,p=>bgU.uW.value=.75*eo(p));
  for(const c of cands)tween(1.8,p=>c.flame.userData.k=1+.45*Math.sin(p*PI),x=>x);
