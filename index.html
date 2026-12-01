@@ -133,10 +133,18 @@ button{-webkit-tap-highlight-color:transparent}button:focus{outline:none}button:
 .nights button{color:#6c72ac}.nights button.in{text-shadow:0 1px 2px rgba(150,90,30,.4)}
 .nights button.soon::before{border-color:rgba(108,114,172,.35)}
 
-#go.done{background:radial-gradient(120% 150% at 50% 120%,#fb7a14 0%,#fd9128 32%,rgba(254,178,80,.92) 60%,rgba(254,212,150,.64) 84%,rgba(255,238,214,.42) 100%) no-repeat right/0% 100%,linear-gradient(180deg,rgba(255,255,255,.85),rgba(226,231,250,.5));color:#6c72ac;text-shadow:none;
+#go.done,#go.done.fill,#go.done.anim{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(226,231,250,.5));color:#c06b22;text-shadow:none;transition:transform .25s,box-shadow .6s;
  box-shadow:inset 0 1.5px 0 #fff,inset 0 -2px 1px rgba(140,150,214,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
-#go.done.fill{background-size:100% 100%,100% 100%;color:#fff;text-shadow:0 1px 2px rgba(150,90,30,.4);
- box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 10px 14px -8px rgba(255,255,255,.75),inset 0 -3px 4px rgba(190,120,50,.28),inset 0 0 0 1px rgba(255,255,255,.55),0 10px 28px rgba(250,125,30,.4)}
+#go.done::before,#go.done::after{position:absolute;inset:0;border-radius:inherit;clip-path:inset(0 0 0 100%);pointer-events:none}
+#go.done::before{content:'';z-index:-1;background:radial-gradient(120% 150% at 50% 120%,#fb7a14 0%,#fd9128 32%,rgba(254,178,80,.92) 60%,rgba(254,212,150,.64) 84%,rgba(255,238,214,.42) 100%)}
+#go.done::after{content:attr(data-t);display:grid;place-items:center;color:#fff;text-shadow:0 1px 2px rgba(150,90,30,.4)}
+#go.done.fill::before,#go.done.fill::after{clip-path:inset(0 0 0 0)}
+#go.done.anim::before,#go.done.anim::after{transition:clip-path 1.4s cubic-bezier(.55,0,.25,1)}
+#go.done.fill{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -3px 4px rgba(190,120,50,.28),inset 0 0 0 1px rgba(255,255,255,.55),0 10px 28px rgba(250,125,30,.4)}
+#go.done.fill::before{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 10px 14px -8px rgba(255,255,255,.75)}
+.ccc.big::before{content:'';position:absolute;inset:-12px -44px -16px;z-index:-1;border-radius:999px;border:1.5px solid rgba(255,255,255,.9);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(226,231,250,.06));box-shadow:0 0 22px rgba(255,255,255,.55),inset 0 0 20px rgba(255,255,255,.3),0 14px 30px rgba(60,70,130,.12);animation:halo 3.2s ease-in-out infinite}
+@keyframes halo{0%,100%{opacity:.75;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
+.ccc.big:hover::before{opacity:1;transform:scale(1.08)}
 </style></head>
 <body>
 <canvas id="gl" aria-label="חנוכייה מזכוכית מרחפת. אפשר לגרור כדי לסובב"></canvas>
@@ -563,7 +571,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>-1)closeNote()});
 
 /* ---------- controls ---------- */
 function ui(){const isLit=lit.includes(night)||after,go=$('go');
- go.textContent=isLit?(night===8||after?'שהאש תמשיך לבעור':'נתראה מחר'):'הדלק';go.classList.toggle('done',isLit);if(!isLit)go.classList.remove('fill','anim');else if(justLit)go.classList.remove('fill');else go.classList.add('fill');go.title=isLit?'לפתוח שוב את הסיפור של הערב':'';go.disabled=busy;$('re').disabled=busy;
+ go.textContent=isLit?(night===8||after?'שהאש תמשיך לבעור':'נתראה מחר'):'הדלק';go.dataset.t=go.textContent;go.classList.toggle('done',isLit);if(!isLit)go.classList.remove('fill','anim');else if(justLit)go.classList.remove('fill');else go.classList.add('fill');go.title=isLit?'לפתוח שוב את הסיפור של הערב':'';go.disabled=busy;$('re').disabled=busy;
  const fin=night===8&&(lit.includes(8)||after)&&!pendingFinale;if(fin&&!busy)$('dk').classList.add('gone');else if(!fin)$('dk').classList.remove('gone');$('ccc2').classList.toggle('on',fin&&!busy&&cur<0);
  $('nights').style.setProperty('--n',night);$('nights').innerHTML=C.map((c,i)=>`<button type="button" aria-pressed="${i+1===night}" ${(!preview&&i+1>liveNight&&!after)||busy?'disabled':''} class="${i+1<=night?'in':(i+1>(after?8:Math.max(liveNight,night))?'soon':'')}" aria-label="ערב ${i+1}">${i+1}</button>`).join('')}
 $('nights').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||busy)return;night=+b.textContent;justLit=false;pendingFinale=false;closeNote();build(night,lit.includes(night)||after);ui()});
