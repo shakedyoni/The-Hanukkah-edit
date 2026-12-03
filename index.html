@@ -151,6 +151,14 @@ button{-webkit-tap-highlight-color:transparent}button:focus{outline:none}button:
 
 #re{flex-shrink:0;overflow:hidden;padding:0;transition:width .5s cubic-bezier(.5,0,.2,1),margin .5s cubic-bezier(.5,0,.2,1),opacity .35s,transform .5s cubic-bezier(.5,0,.2,1)}
 #re.hide{width:0!important;margin-inline-end:-8px;opacity:0;transform:scale(.5);pointer-events:none}
+.sam .skn{opacity:0!important}
+.sam .skc{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s;max-width:none}
+.sam .skc.rdy{opacity:1}.sam .skc.sp.rdy{opacity:.5;transition:opacity .6s}.sam #spin.gone~.skc.sp{opacity:0}
+.sam .skc.hid{opacity:0!important}
+.sam .cw{position:relative}
+.sam .ccc.big::before{display:none}
+.sam .skh{position:absolute;left:-90px;top:-46px;width:calc(100% + 180px);height:calc(100% + 86px);z-index:-1;pointer-events:none;filter:blur(6px);animation:halo 3.6s ease-in-out infinite}
+.sam .ball{background:none!important;box-shadow:none!important}
 </style></head>
 <body>
 <canvas id="gl" aria-label="חנוכייה מזכוכית מרחפת. אפשר לגרור כדי לסובב"></canvas>
@@ -190,6 +198,41 @@ button{-webkit-tap-highlight-color:transparent}button:focus{outline:none}button:
 <script>
 {
 const $=id=>document.getElementById(id);
+
+/* ---------- Samsung Internet: its night mode recolours HTML but never touches canvas,
+   so on Samsung every coloured piece of UI is shown as a canvas snapshot of itself ---------- */
+const SK=(/SamsungBrowser/i.test(navigator.userAgent)||/[?&]sam\b/.test(location.search))?(()=>{
+ document.documentElement.classList.add('sam');
+ const PR=Math.min(devicePixelRatio||1,2),P=16,reg=new Map();let lib=null,fcss='';
+ const load=()=>lib||(lib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js';s.onload=()=>res(window.htmlToImage);s.onerror=rej;document.head.appendChild(s)})
+  .then(async h=>{try{await document.fonts.ready;fcss=await h.getFontEmbedCSS(document.body)}catch(e){}return h}));
+ const off=(el,host)=>{let x=0,y=0,e=el;while(e&&e!==host){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return[x,y]};
+ function skin(el,host,cls){if(!el)return Promise.resolve();let c=reg.get(el);
+  if(!c){c=document.createElement('canvas');c.className='skc'+(cls?' '+cls:'');c.setAttribute('aria-hidden','true');host.appendChild(c);el.classList.add('skn');reg.set(el,c);c.job=Promise.resolve()}
+  c.job=c.job.then(load).then(h=>{const w=el.offsetWidth,hh=el.offsetHeight;if(!w||!hh)return;
+   return h.toCanvas(el,{pixelRatio:PR,fontEmbedCSS:fcss,width:w+2*P,height:hh+2*P,
+    style:{opacity:'1',transform:'none',animation:'none',transition:'none',margin:P+'px',width:w+'px',height:hh+'px',boxSizing:'border-box',maxWidth:'none'},
+    filter:n=>!(n.classList&&n.classList.contains('skc'))}).then(src=>{
+    const[x,y]=off(el,host);c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);
+    Object.assign(c.style,{left:x-P+'px',top:y-P+'px',width:w+2*P+'px',height:hh+2*P+'px',animation:getComputedStyle(el).animation});c.classList.add('rdy')})})
+   .catch(e=>{console.warn('skin',e);el.classList.remove('skn')});
+  return c.job}
+ const card=()=>document.querySelector('.card');
+ function bit(){const cd=card(),cv=reg.get(cd);if(!cv||!cv.width)return;const b=$('bit'),[x,y]=off(b,cd),k=cv.width/(cd.offsetWidth+2*P),g=cv.getContext('2d');
+  g.imageSmoothingEnabled=false;g.drawImage(b,(x+P)*k,(y+P)*k,b.offsetWidth*k,b.offsetHeight*k)}
+ let tm=[];const DK=()=>[[$('spin'),'sp'],[document.querySelector('.bar')],[$('nights')]];
+ const api={
+  top(){const t=document.querySelector('.top');['.mark','.handle','#pv'].forEach(s=>{const e=t.querySelector(s);if(e&&e.offsetWidth)skin(e,t)});const cc=$('ccc2');cc.querySelectorAll('.cj,.cs').forEach(e=>skin(e,cc))},
+  dock(){tm.forEach(clearTimeout);const go=()=>DK().forEach(([e,c])=>skin(e,$('dk'),c));go();tm=[900,2000].map(d=>setTimeout(go,d));DK().forEach(([e])=>{const c=reg.get(e);c&&c.classList.remove('hid')})},
+  dockOff(){tm.forEach(clearTimeout);DK().forEach(([e])=>{const c=reg.get(e);c&&c.classList.add('hid')})},
+  card(){return skin(card(),document.querySelector('.cw')).then(bit)},bit,
+  all(){api.top();api.dock();if($('note').classList.contains('on'))api.card()},
+  ball(b){const c=document.createElement('canvas');c.width=c.height=276;Object.assign(c.style,{position:'absolute',left:'-46px',top:'-46px',width:'138px',height:'138px',pointerEvents:'none'});
+   const g=c.getContext('2d');let r=g.createRadialGradient(138,138,40,138,138,138);r.addColorStop(0,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,276,276);
+   r=g.createRadialGradient(121,118,4,138,138,46);r.addColorStop(0,'#fff');r.addColorStop(.3,'rgba(250,251,255,.95)');r.addColorStop(.65,'rgba(226,231,250,.85)');r.addColorStop(1,'rgba(196,202,238,.9)');g.fillStyle=r;g.beginPath();g.arc(138,138,46,0,7);g.fill();b.appendChild(c)}};
+ {const cc=$('ccc2'),h=document.createElement('canvas');h.className='skh';h.width=360;h.height=180;const g=h.getContext('2d');g.setTransform(1,0,0,.5,0,0);const r=g.createRadialGradient(180,180,0,180,180,180);
+  r.addColorStop(0,'rgba(255,255,255,.78)');r.addColorStop(.5,'rgba(255,255,255,.38)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,360,360);cc.prepend(h)}
+ return api})():null;
 /* bg = bitmap colour, card = note colour */
 const C=[
  {en:'Yves Klein',n:'איב קליין',cat:'אמנות',bg:'#0a2fa8',card:'#93a8ff',
@@ -514,9 +557,9 @@ async function wave(N){tween(2.2,p=>{sweep.intensity=Math.sin(p*PI)*3;sweep.posi
  if(!lit.includes(N)){lit.push(N);saveLit()}justLit=true;pendingFinale=N===8;await wait(1.1);busy=false;ui();openNote(N-1,true)}
 let celebrate=0,pendingFinale=false;const emb=sparkSys(M,900,0xff9a3a);
 async function finale(){busy=true;const d=$('dk'),nv=$('nights'),br=d.querySelector('.bar'),sp=$('spin'),a=nv.getBoundingClientRect(),b=br.getBoundingClientRect(),cx=innerWidth/2,cy=(Math.min(a.top,b.top)+Math.max(a.bottom,b.bottom))/2;
- const E='cubic-bezier(.6,0,.25,1)';sp.animate([{opacity:getComputedStyle(sp).opacity},{opacity:0}],{duration:300,fill:'forwards'});
+ const E='cubic-bezier(.6,0,.25,1)';SK&&SK.dockOff();sp.animate([{opacity:getComputedStyle(sp).opacity},{opacity:0}],{duration:300,fill:'forwards'});
  for(const [el,r] of [[nv,a],[br,b]]){const dy=cy-(r.top+r.height/2),R0=Math.hypot(r.width,r.height)/2;el.animate([{clipPath:`circle(${R0}px at 50% 50%)`,transform:'none',opacity:1},{clipPath:'circle(23px at 50% 50%)',transform:`translateY(${dy*.3}px)`,opacity:1,offset:.55},{clipPath:'circle(23px at 50% 50%)',transform:`translateY(${dy}px)`,opacity:1,offset:.85},{clipPath:'circle(23px at 50% 50%)',transform:`translateY(${dy}px)`,opacity:0}],{duration:900,easing:E,fill:'forwards'})}
- await wait(.75);const ball=document.createElement('div');ball.className='ball';ball.style.left=cx+'px';ball.style.top=cy+'px';document.body.appendChild(ball);
+ await wait(.75);const ball=document.createElement('div');ball.className='ball';SK&&SK.ball(ball);ball.style.left=cx+'px';ball.style.top=cy+'px';document.body.appendChild(ball);
  ball.animate([{transform:'scale(.6)'},{transform:'scale(1.18)',offset:.35},{transform:'scale(1)',offset:.6},{transform:'scale(1)'}],{duration:700,easing:'ease-out',fill:'forwards'});
  await wait(.8);d.classList.add('gone');for(const el of [nv,br,sp])el.getAnimations().forEach(x=>x.cancel());
  const up=ball.animate([{transform:'translateY(0) scale(1)',opacity:1},{transform:`translateY(${-(cy-innerHeight*.42)}px) scale(.55)`,opacity:1,filter:'blur(0px) brightness(1)',offset:.7},{transform:`translateY(${-(cy-innerHeight*.42)}px) scale(2.6)`,opacity:0,filter:'blur(10px) brightness(1.4)'}],{duration:1300,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
@@ -561,14 +604,14 @@ function framesFor(i){if(own[i])return own[i];if(cache[i])return cache[i];const 
  const fs=[...ims.map(im=>x=>{if(!im.complete||!im.naturalWidth){ready=false;return}x.setTransform(1,0,0,1,0,0);x.drawImage(im,0,0,S,S)}),...(ims.length?[]:ART[i])];
  for(const f of fs){const[c,x]=blank();f(x);out.push(dither(c,C[i].bg))}if(ready)cache[i]=out;return out}
 let cur=-1,fr=0,lastBeat=0,fresh=false;const bit=$('bit'),bx=bit.getContext('2d');
-function drawBit(){if(cur<0)return;bx.imageSmoothingEnabled=false;bx.drawImage((F=>F[fr%F.length])(framesFor(cur)),0,0,bit.width,bit.height)}
+function drawBit(){if(cur<0)return;bx.imageSmoothingEnabled=false;bx.drawImage((F=>F[fr%F.length])(framesFor(cur)),0,0,bit.width,bit.height);SK&&SK.bit()}
 /* ---------- the note ---------- */
 function openNote(i,isFresh){cur=i;fresh=isFresh;const c=C[i],n=$('note');
  n.style.setProperty('--c',c.card);n.style.setProperty('--bg',Array.isArray(c.bg)?`linear-gradient(90deg,${c.bg.join(',')})`:c.bg);
  $('snum').textContent=(i+1)+'.';$('sname').textContent=c.en;$('sh').textContent=c.n;$('sb').textContent=c.s;$('sta').textContent=c.t;
  $('cl').textContent=i===7?'שהאש תמשיך לבעור':(isFresh?'נתראה מחר בערב':'סגירה');
  fr=0;delete cache[i];document.fonts.ready.then(()=>{if(cur===i)drawBit()});lastBeat=now;
- n.classList.add('on');n.setAttribute('aria-hidden','false');ui()}
+ const show=()=>{if(cur!==i)return;n.classList.add('on');n.setAttribute('aria-hidden','false');ui()};SK?SK.card().then(show):show()}
 function closeNote(){const n=$('note');n.classList.remove('on');n.setAttribute('aria-hidden','true');cur=-1;if(pendingFinale){pendingFinale=false;justLit=false;finale();return}ui();if(justLit){justLit=false;const go=$('go');go.classList.add('anim');setTimeout(()=>go.classList.add('fill'),350)}}
 function refreshNote(){drawBit()}
 $('note').addEventListener('click',e=>{if(e.target.id==='note')closeNote()});$('cl').onclick=closeNote;
@@ -579,7 +622,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>-1)closeNote()});
 function ui(){const isLit=lit.includes(night)||after,go=$('go');
  go.textContent=isLit?(night===8||after?'שהאש תמשיך לבעור':'נתראה מחר'):'הדלק';go.dataset.t=go.textContent;go.classList.toggle('done',isLit);if(!isLit)go.classList.remove('fill','anim');else if(justLit)go.classList.remove('fill');else go.classList.add('fill');go.title=isLit?'לפתוח שוב את הסיפור של הערב':'';go.disabled=busy;$('re').disabled=busy;$('re').classList.toggle('hide',!isLit);
  const fin=night===8&&(lit.includes(8)||after)&&!pendingFinale;if(fin&&!busy)$('dk').classList.add('gone');else if(!fin)$('dk').classList.remove('gone');$('ccc2').classList.toggle('on',fin&&!busy&&cur<0);
- $('nights').style.setProperty('--n',night);$('nights').innerHTML=C.map((c,i)=>`<button type="button" aria-pressed="${i+1===night}" ${(!DEV&&i+1>liveNight&&!after)||busy?'disabled':''} class="${i+1<=night?'in':(i+1>(after?8:Math.max(liveNight,night))?'soon':'')}" aria-label="ערב ${i+1}">${i+1}</button>`).join('')}
+ $('nights').style.setProperty('--n',night);$('nights').innerHTML=C.map((c,i)=>`<button type="button" aria-pressed="${i+1===night}" ${(!DEV&&i+1>liveNight&&!after)||busy?'disabled':''} class="${i+1<=night?'in':(i+1>(after?8:Math.max(liveNight,night))?'soon':'')}" aria-label="ערב ${i+1}">${i+1}</button>`).join('');SK&&SK.dock()}
 $('nights').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||busy)return;night=+b.textContent;justLit=false;pendingFinale=false;closeNote();build(night,lit.includes(night)||after);ui()});
 
 $('re').onclick=replay;
@@ -607,7 +650,7 @@ function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);comp.setSi
  const dist=Math.max(9.2*h/(2*t*rh),9.9*h/(2*t*w*.95));cam.setViewOffset(w,h,0,-((hb+cb)/2-h/2),w,h);
  orbit.minDistance=dist*.45;orbit.maxDistance=dist*1.5;
  const dir=framed?cam.position.clone().sub(orbit.target).normalize():new T.Vector3(0,.16,1).normalize();cam.position.copy(orbit.target).addScaledVector(dir,dist);framed=true;orbit.update()}
-addEventListener('resize',()=>{size();refreshNote()});size();
+addEventListener('resize',()=>{size();refreshNote();SK&&SK.all()});size();SK&&SK.top();
 build(night,lit.includes(night)||after);ui();
 let prev=performance.now()/1000;const intro=performance.now()/1000;
 function loop(ms){requestAnimationFrame(loop);now=ms/1000;const dt=Math.min(.05,now-prev);prev=now;
