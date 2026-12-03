@@ -148,6 +148,9 @@ button{-webkit-tap-highlight-color:transparent}button:focus{outline:none}button:
 .ccc.big .gl{filter:drop-shadow(0 -.8px 0 rgba(255,255,255,.95)) drop-shadow(0 1px 0 rgba(196,184,212,.9)) drop-shadow(0 1.5px .5px rgba(150,150,180,.35)) drop-shadow(0 10px 12px rgba(55,65,95,.22))}
 @keyframes halo{0%,100%{opacity:.75;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
 .ccc.big:hover::before{opacity:1;transform:scale(1.08)}
+
+#re{flex-shrink:0;overflow:hidden;padding:0;transition:width .5s cubic-bezier(.5,0,.2,1),margin .5s cubic-bezier(.5,0,.2,1),opacity .35s,transform .5s cubic-bezier(.5,0,.2,1)}
+#re.hide{width:0!important;margin-inline-end:-8px;opacity:0;transform:scale(.5);pointer-events:none}
 </style></head>
 <body>
 <canvas id="gl" aria-label="חנוכייה מזכוכית מרחפת. אפשר לגרור כדי לסובב"></canvas>
@@ -574,7 +577,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>-1)closeNote()});
 
 /* ---------- controls ---------- */
 function ui(){const isLit=lit.includes(night)||after,go=$('go');
- go.textContent=isLit?(night===8||after?'שהאש תמשיך לבעור':'נתראה מחר'):'הדלק';go.dataset.t=go.textContent;go.classList.toggle('done',isLit);if(!isLit)go.classList.remove('fill','anim');else if(justLit)go.classList.remove('fill');else go.classList.add('fill');go.title=isLit?'לפתוח שוב את הסיפור של הערב':'';go.disabled=busy;$('re').disabled=busy;
+ go.textContent=isLit?(night===8||after?'שהאש תמשיך לבעור':'נתראה מחר'):'הדלק';go.dataset.t=go.textContent;go.classList.toggle('done',isLit);if(!isLit)go.classList.remove('fill','anim');else if(justLit)go.classList.remove('fill');else go.classList.add('fill');go.title=isLit?'לפתוח שוב את הסיפור של הערב':'';go.disabled=busy;$('re').disabled=busy;$('re').classList.toggle('hide',!isLit);
  const fin=night===8&&(lit.includes(8)||after)&&!pendingFinale;if(fin&&!busy)$('dk').classList.add('gone');else if(!fin)$('dk').classList.remove('gone');$('ccc2').classList.toggle('on',fin&&!busy&&cur<0);
  $('nights').style.setProperty('--n',night);$('nights').innerHTML=C.map((c,i)=>`<button type="button" aria-pressed="${i+1===night}" ${(!DEV&&i+1>liveNight&&!after)||busy?'disabled':''} class="${i+1<=night?'in':(i+1>(after?8:Math.max(liveNight,night))?'soon':'')}" aria-label="ערב ${i+1}">${i+1}</button>`).join('')}
 $('nights').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||busy)return;night=+b.textContent;justLit=false;pendingFinale=false;closeNote();build(night,lit.includes(night)||after);ui()});
