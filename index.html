@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Hanukkah Edit</title>
 <meta name="description" content="שמונה לילות, שמונה נרות, שמונה סיפורים על אש באמנות, אופנה ושיווק. מבית C.C.C">
+<meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#5fb8a8">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Hanukkah Edit">
@@ -21,7 +22,7 @@
    PICTURE: full-screen 3D you turn all the way round; filmic light, soft shadow
    COLOUR and TYPE: white studio, each candle brings its own colour; type is switchable in preview
    LAYOUT: small wordmark top, menorah centre, one floating dock at the bottom, the note as a tilted paper card */
-:root{color-scheme:light;--ink:#2a1d17;--warm:linear-gradient(135deg,#ffb35c 0%,#ff7a45 55%,#f2546b 100%);--mut:rgba(18,18,20,.5);--line:rgba(18,18,20,.1);--ff:'Heebo',system-ui,sans-serif;--fd:'Secular One',system-ui,sans-serif;--fw:400}
+:root{color-scheme:only light;color-scheme:light;--ink:#2a1d17;--warm:linear-gradient(135deg,#ffb35c 0%,#ff7a45 55%,#f2546b 100%);--mut:rgba(18,18,20,.5);--line:rgba(18,18,20,.1);--ff:'Heebo',system-ui,sans-serif;--fd:'Secular One',system-ui,sans-serif;--fw:400}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#f6dcd6;color:var(--ink);font:17px/1.5 var(--ff);overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -217,7 +218,7 @@ const C=[
 /* ---------- date logic: Hanukkah 2026 starts Friday evening, 4 Dec ---------- */
 const START=new Date(2026,11,4,16,0),DAY=864e5,nowD=new Date();
 const raw=Math.floor((nowD-START)/DAY)+1,before=raw<1,after=raw>8;
-const preview=before||location.hash==='#preview';
+const DEV=location.hash==='#preview',preview=before||DEV;
 const liveNight=before?1:Math.min(8,raw);
 const persist=!preview;let lit=[];if(persist)try{lit=JSON.parse(localStorage.getItem('hn26-lit')||'[]')}catch(e){}
 const saveLit=()=>{if(!persist)return;try{localStorage.setItem('hn26-lit',JSON.stringify(lit))}catch(e){}};
@@ -575,7 +576,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>-1)closeNote()});
 function ui(){const isLit=lit.includes(night)||after,go=$('go');
  go.textContent=isLit?(night===8||after?'שהאש תמשיך לבעור':'נתראה מחר'):'הדלק';go.dataset.t=go.textContent;go.classList.toggle('done',isLit);if(!isLit)go.classList.remove('fill','anim');else if(justLit)go.classList.remove('fill');else go.classList.add('fill');go.title=isLit?'לפתוח שוב את הסיפור של הערב':'';go.disabled=busy;$('re').disabled=busy;
  const fin=night===8&&(lit.includes(8)||after)&&!pendingFinale;if(fin&&!busy)$('dk').classList.add('gone');else if(!fin)$('dk').classList.remove('gone');$('ccc2').classList.toggle('on',fin&&!busy&&cur<0);
- $('nights').style.setProperty('--n',night);$('nights').innerHTML=C.map((c,i)=>`<button type="button" aria-pressed="${i+1===night}" ${(!preview&&i+1>liveNight&&!after)||busy?'disabled':''} class="${i+1<=night?'in':(i+1>(after?8:Math.max(liveNight,night))?'soon':'')}" aria-label="ערב ${i+1}">${i+1}</button>`).join('')}
+ $('nights').style.setProperty('--n',night);$('nights').innerHTML=C.map((c,i)=>`<button type="button" aria-pressed="${i+1===night}" ${(!DEV&&i+1>liveNight&&!after)||busy?'disabled':''} class="${i+1<=night?'in':(i+1>(after?8:Math.max(liveNight,night))?'soon':'')}" aria-label="ערב ${i+1}">${i+1}</button>`).join('')}
 $('nights').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||busy)return;night=+b.textContent;justLit=false;pendingFinale=false;closeNote();build(night,lit.includes(night)||after);ui()});
 
 $('re').onclick=replay;
