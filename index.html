@@ -266,11 +266,10 @@ const START=new Date(2026,11,4,16,0),DAY=864e5,nowD=new Date();
 const raw=Math.floor((nowD-START)/DAY)+1,before=raw<1,after=raw>8;
 const DEV=location.hash==='#preview',preview=before||DEV;
 const liveNight=before?1:Math.min(8,raw);
-const persist=!preview;let lit=[];if(persist)try{lit=JSON.parse(localStorage.getItem('hn26-lit')||'[]')}catch(e){}
-const saveLit=()=>{if(!persist)return;try{localStorage.setItem('hn26-lit',JSON.stringify(lit))}catch(e){}};
-let night=after?8:liveNight;
-if(after)$('pv').textContent='החג נגמר, האש נשארת';
-else $('pv').textContent='';
+const persist=!preview,LK=after?'hn26-arch':'hn26-lit';let lit=[];if(persist)try{lit=JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){}
+const saveLit=()=>{if(!persist)return;try{localStorage.setItem(LK,JSON.stringify(lit))}catch(e){}};
+let night=after?(([1,2,3,4,5,6,7,8].find(n=>!lit.includes(n)))||8):liveNight,finShown=false;
+$('pv').textContent='';
 
 if(!window.THREE||!THREE.EffectComposer||!THREE.OrbitControls){$('err').hidden=false;throw new Error('three missing')}
 const T=THREE,PI=Math.PI,V2=(x,y)=>new T.Vector2(x,y);
@@ -556,7 +555,7 @@ async function wave(N){tween(2.2,p=>{sweep.intensity=Math.sin(p*PI)*3;sweep.posi
  for(let k=N;k>=1;k--){const cc=cands[k-1];tween(.55,p=>cc.flame.userData.k=p,eo);tween(1.4,p=>cc.fx(p),eo);warm.intensity=1+(N-k+1)*.3;await wait(.2)}
  if(!lit.includes(N)){lit.push(N);saveLit()}justLit=true;pendingFinale=N===8;await wait(1.1);busy=false;ui();openNote(N-1,true)}
 let celebrate=0,pendingFinale=false;const emb=sparkSys(M,900,0xff9a3a);
-async function finale(){busy=true;const d=$('dk'),nv=$('nights'),br=d.querySelector('.bar'),sp=$('spin'),a=nv.getBoundingClientRect(),b=br.getBoundingClientRect(),cx=innerWidth/2,cy=(Math.min(a.top,b.top)+Math.max(a.bottom,b.bottom))/2;
+async function finale(){busy=true;finShown=true;const d=$('dk'),nv=$('nights'),br=d.querySelector('.bar'),sp=$('spin'),a=nv.getBoundingClientRect(),b=br.getBoundingClientRect(),cx=innerWidth/2,cy=(Math.min(a.top,b.top)+Math.max(a.bottom,b.bottom))/2;
  const E='cubic-bezier(.6,0,.25,1)';SK&&SK.dockOff();sp.animate([{opacity:getComputedStyle(sp).opacity},{opacity:0}],{duration:300,fill:'forwards'});
  for(const [el,r] of [[nv,a],[br,b]]){const dy=cy-(r.top+r.height/2),R0=Math.hypot(r.width,r.height)/2;el.animate([{clipPath:`circle(${R0}px at 50% 50%)`,transform:'none',opacity:1},{clipPath:'circle(23px at 50% 50%)',transform:`translateY(${dy*.3}px)`,opacity:1,offset:.55},{clipPath:'circle(23px at 50% 50%)',transform:`translateY(${dy}px)`,opacity:1,offset:.85},{clipPath:'circle(23px at 50% 50%)',transform:`translateY(${dy}px)`,opacity:0}],{duration:900,easing:E,fill:'forwards'})}
  await wait(.75);const ball=document.createElement('div');ball.className='ball';SK&&SK.ball(ball);ball.style.left=cx+'px';ball.style.top=cy+'px';document.body.appendChild(ball);
@@ -609,7 +608,7 @@ function drawBit(){if(cur<0)return;bx.imageSmoothingEnabled=false;bx.drawImage((
 function openNote(i,isFresh){cur=i;fresh=isFresh;const c=C[i],n=$('note');
  n.style.setProperty('--c',c.card);n.style.setProperty('--bg',Array.isArray(c.bg)?`linear-gradient(90deg,${c.bg.join(',')})`:c.bg);
  $('snum').textContent=(i+1)+'.';$('sname').textContent=c.en;$('sh').textContent=c.n;$('sb').textContent=c.s;$('sta').textContent=c.t;
- $('cl').textContent=i===7?'שהאש תמשיך לבעור':(isFresh?'נתראה מחר בערב':'סגירה');
+ $('cl').textContent=i===7?'שהאש תמשיך לבעור':(isFresh?(after?'המשך':'נתראה מחר בערב'):'סגירה');
  fr=0;delete cache[i];document.fonts.ready.then(()=>{if(cur===i)drawBit()});lastBeat=now;
  const show=()=>{if(cur!==i)return;n.classList.add('on');n.setAttribute('aria-hidden','false');ui()};SK?SK.card().then(show):show()}
 function closeNote(){const n=$('note');n.classList.remove('on');n.setAttribute('aria-hidden','true');cur=-1;if(pendingFinale){pendingFinale=false;justLit=false;finale();return}ui();if(justLit){justLit=false;const go=$('go');go.classList.add('anim');setTimeout(()=>go.classList.add('fill'),350)}}
@@ -619,14 +618,14 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&cur>-1)closeNote()});
 
 
 /* ---------- controls ---------- */
-function ui(){const isLit=lit.includes(night)||after,go=$('go');
- go.textContent=isLit?(night===8||after?'שהאש תמשיך לבעור':'נתראה מחר'):'הדלק';go.dataset.t=go.textContent;go.classList.toggle('done',isLit);if(!isLit)go.classList.remove('fill','anim');else if(justLit)go.classList.remove('fill');else go.classList.add('fill');go.title=isLit?'לפתוח שוב את הסיפור של הערב':'';go.disabled=busy;$('re').disabled=busy;$('re').classList.toggle('hide',!isLit);
- const fin=night===8&&(lit.includes(8)||after)&&!pendingFinale;if(fin&&!busy)$('dk').classList.add('gone');else if(!fin)$('dk').classList.remove('gone');$('ccc2').classList.toggle('on',fin&&!busy&&cur<0);
+function ui(){const isLit=lit.includes(night),go=$('go');
+ go.textContent=isLit?(night===8?'שהאש תמשיך לבעור':(after?'לנר הבא':'נתראה מחר')):'הדלק';go.dataset.t=go.textContent;go.classList.toggle('done',isLit);if(!isLit)go.classList.remove('fill','anim');else if(justLit)go.classList.remove('fill');else go.classList.add('fill');go.title=isLit?'לפתוח שוב את הסיפור של הערב':'';go.disabled=busy;$('re').disabled=busy;$('re').classList.toggle('hide',!isLit);
+ const fin=night===8&&lit.includes(8)&&!pendingFinale&&(!after||finShown);if(fin&&!busy)$('dk').classList.add('gone');else if(!fin)$('dk').classList.remove('gone');$('ccc2').classList.toggle('on',fin&&!busy&&cur<0);
  $('nights').style.setProperty('--n',night);$('nights').innerHTML=C.map((c,i)=>`<button type="button" aria-pressed="${i+1===night}" ${(!DEV&&i+1>liveNight&&!after)||busy?'disabled':''} class="${i+1<=night?'in':(i+1>(after?8:Math.max(liveNight,night))?'soon':'')}" aria-label="ערב ${i+1}">${i+1}</button>`).join('');SK&&SK.dock()}
-$('nights').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||busy)return;night=+b.textContent;justLit=false;pendingFinale=false;closeNote();build(night,lit.includes(night)||after);ui()});
+$('nights').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||busy)return;night=+b.textContent;justLit=false;pendingFinale=false;closeNote();build(night,lit.includes(night));ui()});
 
 $('re').onclick=replay;
-$('go').onclick=()=>{if(lit.includes(night)||after)openNote(night-1,false);else lightUp()};
+$('go').onclick=()=>{if(lit.includes(night)){if(after&&night<8){night++;justLit=false;closeNote();build(night,lit.includes(night));ui()}else openNote(night-1,false)}else lightUp()};
 
 /* ---------- orbit: full 360 ---------- */
 const cv=$('gl'),orbit=new T.OrbitControls(cam,cv);
@@ -638,7 +637,7 @@ cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
 cv.addEventListener('pointerup',e=>{const moved=!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6;down=null;if(moved)return;
  mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mv,cam);if(busy)return;
  const hit=ray.intersectObjects(cands.map(c=>c.root),true).find(h=>h.object.userData.cand!==undefined&&h.object.isMesh);
- const waiting=!lit.includes(night)&&!after;
+ const waiting=!lit.includes(night);
  if(hit){const i=hit.object.userData.cand;if(i===night-1&&waiting)lightUp();else openNote(i,false)}
  else if(waiting){const p=new T.Vector3(SLOTX[night-1],topAt(SLOTX[night-1])+.4,0).applyMatrix4(M.matrixWorld).project(cam);if(Math.hypot(p.x-mv.x,(p.y-mv.y)*innerHeight/innerWidth)<.1)lightUp()}});
 
@@ -651,7 +650,7 @@ function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);comp.setSi
  orbit.minDistance=dist*.45;orbit.maxDistance=dist*1.5;
  const dir=framed?cam.position.clone().sub(orbit.target).normalize():new T.Vector3(0,.16,1).normalize();cam.position.copy(orbit.target).addScaledVector(dir,dist);framed=true;orbit.update()}
 addEventListener('resize',()=>{size();refreshNote();SK&&SK.all()});size();SK&&SK.top();
-build(night,lit.includes(night)||after);ui();
+build(night,lit.includes(night));ui();
 let prev=performance.now()/1000;const intro=performance.now()/1000;
 function loop(ms){requestAnimationFrame(loop);now=ms/1000;const dt=Math.min(.05,now-prev);prev=now;
  for(let i=tw.length-1;i>=0;i--){const a=tw[i];if(now<a.s)continue;const p=clamp((now-a.s)/a.d);a.fn(a.ease(p));if(p>=1){tw.splice(i,1);a.res()}}
@@ -659,7 +658,7 @@ function loop(ms){requestAnimationFrame(loop);now=ms/1000;const dt=Math.min(.05,
  M.position.y=reduce?0:Math.sin(now*.8)*.1;M.rotation.y=(1-ip)*-1.4+(reduce?0:Math.sin(now*.27)*.06);M.rotation.z=reduce?0:Math.sin(now*.5)*.012;M.scale.setScalar(.82+.18*ip);
  for(const F of flames)tickFlame(F,now);if(celebrate>0){celebrate-=dt;for(const c of cands){const p=c.root.position;for(let e=0;e<2;e++)emb.emit(p.x+(rnd()-.5)*.25,p.y+c.top*1.18+.2,(rnd()-.5)*.25,.35,1.4)}}emb.step(dt,.9);for(const c of cands)c.tick&&c.tick(dt,now);
  dust.rotation.y=now*.01;dust.position.y=Math.sin(now*.2)*.2;
- const waiting=!lit.includes(night)&&!after&&!busy;pulse.material.opacity=waiting?.5+.3*Math.sin(now*3):0;pulse.scale.setScalar(1.1+.2*Math.sin(now*3));
+ const waiting=!lit.includes(night)&&!busy;pulse.material.opacity=waiting?.5+.3*Math.sin(now*3):0;pulse.scale.setScalar(1.1+.2*Math.sin(now*3));
  {const tt=Math.max(0,now-intro)/16,k=Math.floor(tt),f=tt-k,ix=j=>j<2?j:2+(j-2)%4,A=TUR[ix(k)],Bb=TUR[ix(k+1)];bgU.oA.value.copy(A[0]);bgU.iA.value.copy(A[1]);bgU.oB.value.copy(Bb[0]);bgU.iB.value.copy(Bb[1]);bgU.uM.value=f*f*(3-2*f);bgU.uT.value=now;R.getDrawingBufferSize(bgU.uRes.value)}
  if(!busy)sweep.intensity=Math.max(0,Math.sin(now*.6))**12*2.2,sweep.position.set(Math.cos(now*.6)*9,5,7);
  if(cur>-1&&now-lastBeat>.5){lastBeat=now;fr++;drawBit()}
